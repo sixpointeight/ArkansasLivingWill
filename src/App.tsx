@@ -19,6 +19,7 @@ import {
   Step1Declarant,
   Step2Directives,
   Step3Proxy,
+  Step4FinancialAssets,
   Step4Execution,
   Step5Review,
 } from "./components/WizardSteps";
@@ -30,8 +31,9 @@ const STEPS = [
   { id: 1, label: "Declarant" },
   { id: 2, label: "Directives" },
   { id: 3, label: "Proxy" },
-  { id: 4, label: "Execution" },
-  { id: 5, label: "Review & Print" },
+  { id: 4, label: "Financial" },
+  { id: 5, label: "Execution" },
+  { id: 6, label: "Review" },
 ];
 
 export default function App() {
@@ -166,7 +168,7 @@ export default function App() {
           }`}
         >
           <FileEdit className="h-3.5 w-3.5" />
-          Edit Form (Step {step}/5)
+          Edit Form (Step {step}/6)
         </button>
         <button
           type="button"
@@ -192,7 +194,7 @@ export default function App() {
         >
           {/* Stepper Bar */}
           <nav aria-label="Form Steps" className="mb-6">
-            <ol className="grid grid-cols-5 gap-1.5">
+            <ol className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
               {STEPS.map((s) => {
                 const active = step === s.id;
                 const completed = step > s.id;
@@ -225,8 +227,9 @@ export default function App() {
             {step === 1 && <Step1Declarant data={data} onChange={handleUpdate} />}
             {step === 2 && <Step2Directives data={data} onChange={handleUpdate} />}
             {step === 3 && <Step3Proxy data={data} onChange={handleUpdate} />}
-            {step === 4 && <Step4Execution data={data} onChange={handleUpdate} />}
-            {step === 5 && (
+            {step === 4 && <Step4FinancialAssets data={data} onChange={handleUpdate} />}
+            {step === 5 && <Step4Execution data={data} onChange={handleUpdate} />}
+            {step === 6 && (
               <Step5Review
                 data={data}
                 onPrint={handlePrint}
@@ -253,10 +256,10 @@ export default function App() {
               Auto-saved locally in browser
             </span>
 
-            {step < 5 ? (
+            {step < 6 ? (
               <button
                 type="button"
-                onClick={() => setStep((s) => Math.min(5, s + 1))}
+                onClick={() => setStep((s) => Math.min(6, s + 1))}
                 className="inline-flex items-center gap-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 transition-colors"
               >
                 Next

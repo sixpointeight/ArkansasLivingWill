@@ -203,6 +203,70 @@ export function generatePlainTextDeclaration(data: LivingWillData): string {
     );
   }
 
+  const fa = data.financialAssets;
+  const hasFinancialContent =
+    fa.includeSection &&
+    (fa.financialAgentName.trim() ||
+      fa.documentStorageLocation.trim() ||
+      fa.assets.length > 0 ||
+      fa.financialNotes.trim());
+
+  if (hasFinancialContent) {
+    lines.push(
+      "================================================================================",
+      "            ADDENDUM: FINANCIAL & ASSETS PLANNING SUMMARY",
+      "  (Informational Reference — Does Not Replace a Separate Arkansas Durable",
+      "    Financial Power of Attorney [Ark. Code Ann. § 28-68-101] or Will)",
+      "================================================================================",
+      ""
+    );
+
+    if (fa.financialAgentName.trim()) {
+      lines.push(
+        `  Designated Financial Contact / Agent: ${fa.financialAgentName.trim()}`,
+        `  Relationship:                         ${fa.financialAgentRelationship.trim() || "____________________"}`,
+        `  Telephone:                            ${fa.financialAgentPhone.trim() || "____________________"}`,
+        ""
+      );
+    }
+
+    const poaLabel =
+      fa.hasExistingFinancialPoaOrWill === "yes"
+        ? "Yes (Separate Durable Financial POA / Will executed)"
+        : fa.hasExistingFinancialPoaOrWill === "in_progress"
+        ? "In Progress"
+        : "No separate Durable Financial POA / Will on file yet";
+    lines.push(`  Existing Financial POA / Will Status: ${poaLabel}`);
+    if (fa.documentStorageLocation.trim()) {
+      lines.push(`  Original Document Storage Location:   ${fa.documentStorageLocation.trim()}`);
+    }
+    lines.push("");
+
+    if (fa.assets.length > 0) {
+      lines.push("  INVENTORY OF FINANCIAL ACCOUNTS & ASSETS:");
+      fa.assets.forEach((item, idx) => {
+        lines.push(
+          `  ${idx + 1}. [${item.category}] ${item.institutionOrDescription || "(Unspecified)"}`
+        );
+        if (item.accountIdentifier.trim()) {
+          lines.push(`     Identifier / Ref: ${item.accountIdentifier.trim()}`);
+        }
+        if (item.estimatedValueOrNotes.trim()) {
+          lines.push(`     Notes / Location: ${item.estimatedValueOrNotes.trim()}`);
+        }
+      });
+      lines.push("");
+    }
+
+    if (fa.financialNotes.trim()) {
+      lines.push(
+        "  FINANCIAL & ASSET MANAGEMENT NOTES:",
+        `  ${fa.financialNotes.trim()}`,
+        ""
+      );
+    }
+  }
+
   return lines.filter((line) => line !== undefined).join("\n");
 }
 

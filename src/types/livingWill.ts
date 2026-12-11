@@ -6,6 +6,35 @@ export type ExecutionMethod = "witnesses" | "notary" | "both";
 
 export type OrganDonationChoice = "none" | "any" | "specific" | "unspecified";
 
+export type AssetCategory =
+  | "Bank / Checking / Savings"
+  | "Real Estate / Property"
+  | "Retirement / 401(k) / IRA"
+  | "Investment / Brokerage"
+  | "Life Insurance"
+  | "Vehicle / Title"
+  | "Business Interest"
+  | "Digital Assets / Other";
+
+export interface AssetItem {
+  id: string;
+  category: AssetCategory;
+  institutionOrDescription: string;
+  accountIdentifier: string;
+  estimatedValueOrNotes: string;
+}
+
+export interface FinancialAssetsInfo {
+  includeSection: boolean;
+  financialAgentName: string;
+  financialAgentRelationship: string;
+  financialAgentPhone: string;
+  hasExistingFinancialPoaOrWill: "yes" | "no" | "in_progress";
+  documentStorageLocation: string;
+  assets: AssetItem[];
+  financialNotes: string;
+}
+
 export interface ProxyInfo {
   name: string;
   relationship: string;
@@ -39,7 +68,10 @@ export interface LivingWillData {
   primaryProxy: ProxyInfo;
   alternateProxy: ProxyInfo;
 
-  // Step 4: Execution Method
+  // Step 4: Financial & Assets Addendum
+  financialAssets: FinancialAssetsInfo;
+
+  // Step 5: Execution Method
   executionMethod: ExecutionMethod;
   executionCity: string;
   executionCounty: string;
@@ -78,6 +110,17 @@ export const DEFAULT_LIVING_WILL: LivingWillData = {
     relationship: "",
     phone: "",
     address: "",
+  },
+
+  financialAssets: {
+    includeSection: true,
+    financialAgentName: "",
+    financialAgentRelationship: "",
+    financialAgentPhone: "",
+    hasExistingFinancialPoaOrWill: "no",
+    documentStorageLocation: "",
+    assets: [],
+    financialNotes: "",
   },
 
   executionMethod: "both",
@@ -119,6 +162,47 @@ export const SAMPLE_LIVING_WILL: LivingWillData = {
     relationship: "Sister",
     phone: "(479) 555-0163",
     address: "815 W. Dickson St, Fayetteville, AR 72701",
+  },
+
+  financialAssets: {
+    includeSection: true,
+    financialAgentName: "David Alan Miller",
+    financialAgentRelationship: "Spouse",
+    financialAgentPhone: "(501) 555-0192",
+    hasExistingFinancialPoaOrWill: "yes",
+    documentStorageLocation: "Fireproof home safe (master bedroom closet) & copy with estate attorney",
+    assets: [
+      {
+        id: "sample-1",
+        category: "Bank / Checking / Savings",
+        institutionOrDescription: "Arvest Bank — Joint Checking & Savings",
+        accountIdentifier: "Ending in 4821",
+        estimatedValueOrNotes: "Primary household bills on autopay; joint with right of survivorship",
+      },
+      {
+        id: "sample-2",
+        category: "Real Estate / Property",
+        institutionOrDescription: "Primary Residence — 1420 Kavanaugh Blvd, Little Rock, AR",
+        accountIdentifier: "Pulaski County Parcel",
+        estimatedValueOrNotes: "Deed & mortgage info in home safe",
+      },
+      {
+        id: "sample-3",
+        category: "Retirement / 401(k) / IRA",
+        institutionOrDescription: "Fidelity Investments — 401(k) & Roth IRA",
+        accountIdentifier: "Ending in 9034",
+        estimatedValueOrNotes: "Primary beneficiary: David Alan Miller",
+      },
+      {
+        id: "sample-4",
+        category: "Life Insurance",
+        institutionOrDescription: "State Farm — 20-Year Term Life Policy",
+        accountIdentifier: "Policy #SF-77412",
+        estimatedValueOrNotes: "Agent: Mark Davis (501) 555-0115",
+      },
+    ],
+    financialNotes:
+      "CPA: Thomas & Associates, Little Rock (501) 555-0180. Please do not cancel homeowner's insurance or utility autopay until estate/POA transition is complete.",
   },
 
   executionMethod: "both",

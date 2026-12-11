@@ -406,6 +406,106 @@ export function LivingWillPreview({ data }: LivingWillPreviewProps) {
           </div>
         </section>
       )}
+
+      {/* Optional Financial & Assets Addendum */}
+      {data.financialAssets.includeSection &&
+        (data.financialAssets.financialAgentName.trim() ||
+          data.financialAssets.documentStorageLocation.trim() ||
+          data.financialAssets.assets.length > 0 ||
+          data.financialAssets.financialNotes.trim()) && (
+          <section className="mt-8 pt-6 border-t-2 border-slate-900 print-avoid-break">
+            <header className="mb-4">
+              <p className="text-[10px] font-sans font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Companion Planning Addendum
+              </p>
+              <h2 className="font-sans font-bold text-sm uppercase tracking-wider text-slate-950">
+                Financial &amp; Assets Planning Summary
+              </h2>
+              <p className="text-[11.5px] italic text-slate-600 mt-1">
+                Informational reference for family and fiduciaries. Under Arkansas law, a medical
+                Living Will (Ark. Code Ann. § 20-17-201 et seq.) does not grant legal authority over
+                finances; separate Durable Financial Power of Attorney (Ark. Code Ann. § 28-68-101)
+                or Last Will documents govern financial and estate matters.
+              </p>
+            </header>
+
+            <div className="border border-slate-300 rounded p-3.5 text-[12.5px] space-y-1.5 mb-4">
+              {data.financialAssets.financialAgentName.trim() && (
+                <p>
+                  <strong>Designated Financial Contact / Agent:</strong>{" "}
+                  {data.financialAssets.financialAgentName.trim()}
+                  {data.financialAssets.financialAgentRelationship.trim() &&
+                    ` (${data.financialAssets.financialAgentRelationship.trim()})`}
+                  {data.financialAssets.financialAgentPhone.trim() &&
+                    ` — ${data.financialAssets.financialAgentPhone.trim()}`}
+                </p>
+              )}
+              <p>
+                <strong>Separate Financial POA / Will Status:</strong>{" "}
+                {data.financialAssets.hasExistingFinancialPoaOrWill === "yes"
+                  ? "Executed and on file"
+                  : data.financialAssets.hasExistingFinancialPoaOrWill === "in_progress"
+                  ? "In progress"
+                  : "Not yet executed"}
+              </p>
+              {data.financialAssets.documentStorageLocation.trim() && (
+                <p>
+                  <strong>Original Document Storage Location:</strong>{" "}
+                  {data.financialAssets.documentStorageLocation.trim()}
+                </p>
+              )}
+            </div>
+
+            {data.financialAssets.assets.length > 0 && (
+              <div className="mb-4">
+                <h3 className="font-sans font-bold text-xs uppercase tracking-wider text-slate-800 mb-2">
+                  Inventory of Financial Accounts &amp; Assets
+                </h3>
+                <div className="border border-slate-300 rounded overflow-hidden">
+                  <table className="w-full text-left border-collapse text-[12px]">
+                    <thead>
+                      <tr className="bg-slate-100 print:bg-slate-100 border-b border-slate-300 font-sans text-[10.5px] uppercase tracking-wider text-slate-700">
+                        <th className="py-2 px-2.5">Category</th>
+                        <th className="py-2 px-2.5">Institution / Asset Description</th>
+                        <th className="py-2 px-2.5">Ref / Last 4</th>
+                        <th className="py-2 px-2.5">Notes / Beneficiary</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {data.financialAssets.assets.map((item) => (
+                        <tr key={item.id} className="align-top">
+                          <td className="py-2 px-2.5 font-medium text-slate-800 whitespace-nowrap">
+                            {item.category}
+                          </td>
+                          <td className="py-2 px-2.5 text-slate-900">
+                            {item.institutionOrDescription || "—"}
+                          </td>
+                          <td className="py-2 px-2.5 text-slate-700 whitespace-nowrap">
+                            {item.accountIdentifier || "—"}
+                          </td>
+                          <td className="py-2 px-2.5 text-slate-700">
+                            {item.estimatedValueOrNotes || "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {data.financialAssets.financialNotes.trim() && (
+              <div className="text-[12.5px]">
+                <strong className="font-sans text-xs uppercase tracking-wider text-slate-800 block mb-1">
+                  Financial &amp; Asset Management Notes
+                </strong>
+                <p className="whitespace-pre-wrap text-justify text-slate-800">
+                  {data.financialAssets.financialNotes.trim()}
+                </p>
+              </div>
+            )}
+          </section>
+        )}
     </article>
   );
 }

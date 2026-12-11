@@ -4,12 +4,17 @@ import {
   Copy,
   Download,
   FileText,
+  Landmark,
+  Plus,
   Printer,
   ShieldCheck,
+  Trash2,
   UserCheck,
 } from "lucide-react";
 import {
   ARKANSAS_COUNTIES,
+  AssetCategory,
+  AssetItem,
   DirectiveChoice,
   ExecutionMethod,
   LivingWillData,
@@ -536,6 +541,268 @@ export function Step3Proxy({ data, onChange }: StepProps) {
   );
 }
 
+const ASSET_CATEGORIES: AssetCategory[] = [
+  "Bank / Checking / Savings",
+  "Real Estate / Property",
+  "Retirement / 401(k) / IRA",
+  "Investment / Brokerage",
+  "Life Insurance",
+  "Vehicle / Title",
+  "Business Interest",
+  "Digital Assets / Other",
+];
+
+export function Step4FinancialAssets({ data, onChange }: StepProps) {
+  const fa = data.financialAssets;
+
+  const updateFA = (updates: Partial<typeof fa>) => {
+    onChange({ financialAssets: { ...fa, ...updates } });
+  };
+
+  const addAsset = () => {
+    const newItem: AssetItem = {
+      id: `asset-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      category: "Bank / Checking / Savings",
+      institutionOrDescription: "",
+      accountIdentifier: "",
+      estimatedValueOrNotes: "",
+    };
+    updateFA({ assets: [...fa.assets, newItem] });
+  };
+
+  const updateAsset = (id: string, updates: Partial<AssetItem>) => {
+    updateFA({
+      assets: fa.assets.map((item) => (item.id === id ? { ...item, ...updates } : item)),
+    });
+  };
+
+  const removeAsset = (id: string) => {
+    updateFA({ assets: fa.assets.filter((item) => item.id !== id) });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-lg font-bold text-slate-900">4. Financial &amp; Assets (Optional)</h2>
+        <p className="text-xs text-slate-600 mt-0.5">
+          Add a companion inventory of key accounts, property, and your financial contact so family
+          members know where to find important records.
+        </p>
+      </div>
+
+      <div className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950">
+        <Landmark className="h-4 w-4 text-blue-700 flex-shrink-0 mt-0.5" />
+        <span>
+          <strong>Arkansas Legal Note:</strong> A Living Will covers medical care only. Legally
+          binding financial authority requires a separate{" "}
+          <strong>Durable Financial Power of Attorney</strong> (Ark. Code Ann. § 28-68-101) or{" "}
+          <strong>Last Will</strong>. Do not enter full SSNs, PINs, or passwords here.
+        </span>
+      </div>
+
+      <label className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+        <input
+          type="checkbox"
+          className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+          checked={fa.includeSection}
+          onChange={(e) => updateFA({ includeSection: e.target.checked })}
+        />
+        <span className="text-xs font-semibold text-slate-800">
+          Include Financial &amp; Assets Planning Addendum in my document
+        </span>
+      </label>
+
+      {fa.includeSection && (
+        <div className="space-y-5">
+          {/* Financial Contact & POA Status */}
+          <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">
+              Financial Representative &amp; Legal Documents
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Financial Contact / POA Name</label>
+                <input
+                  type="text"
+                  className={inputCls}
+                  placeholder="e.g., David Alan Miller"
+                  value={fa.financialAgentName}
+                  onChange={(e) => updateFA({ financialAgentName: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Relationship</label>
+                <input
+                  type="text"
+                  className={inputCls}
+                  placeholder="e.g., Spouse, CPA, Attorney"
+                  value={fa.financialAgentRelationship}
+                  onChange={(e) => updateFA({ financialAgentRelationship: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Phone Number</label>
+                <input
+                  type="tel"
+                  className={inputCls}
+                  placeholder="(501) 555-0192"
+                  value={fa.financialAgentPhone}
+                  onChange={(e) => updateFA({ financialAgentPhone: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Separate Financial POA / Will Status</label>
+                <select
+                  className={inputCls}
+                  value={fa.hasExistingFinancialPoaOrWill}
+                  onChange={(e) =>
+                    updateFA({
+                      hasExistingFinancialPoaOrWill: e.target.value as "yes" | "no" | "in_progress",
+                    })
+                  }
+                >
+                  <option value="yes">Yes — Executed &amp; on file</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="no">No — Not yet executed</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className={labelCls}>Where Original Deeds, Will, or POA Are Stored</label>
+                <input
+                  type="text"
+                  className={inputCls}
+                  placeholder="e.g., Fireproof home safe, safe deposit box at Arvest Bank, attorney office"
+                  value={fa.documentStorageLocation}
+                  onChange={(e) => updateFA({ documentStorageLocation: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Assets & Accounts List */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Accounts &amp; Assets Inventory</h3>
+                <p className="text-[11px] text-slate-600">
+                  List bank accounts, real estate, retirement funds, life insurance, or vehicles.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addAsset}
+                className="inline-flex items-center gap-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-1.5 transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Asset
+              </button>
+            </div>
+
+            {fa.assets.length === 0 ? (
+              <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">
+                No assets added yet. Click <strong>&ldquo;Add Asset&rdquo;</strong> to record a bank
+                account, property, retirement account, or policy.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {fa.assets.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        Asset #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeAsset(item.id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className={labelCls}>Category</label>
+                        <select
+                          className={inputCls}
+                          value={item.category}
+                          onChange={(e) =>
+                            updateAsset(item.id, { category: e.target.value as AssetCategory })
+                          }
+                        >
+                          {ASSET_CATEGORIES.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className={labelCls}>Account Ref / Last 4 Digits (Optional)</label>
+                        <input
+                          type="text"
+                          className={inputCls}
+                          placeholder="e.g., Ending in 4821"
+                          value={item.accountIdentifier}
+                          onChange={(e) =>
+                            updateAsset(item.id, { accountIdentifier: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className={labelCls}>Institution or Asset Description *</label>
+                        <input
+                          type="text"
+                          className={inputCls}
+                          placeholder="e.g., Arvest Bank Joint Checking, or Primary Residence"
+                          value={item.institutionOrDescription}
+                          onChange={(e) =>
+                            updateAsset(item.id, { institutionOrDescription: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className={labelCls}>Beneficiary / Value / Location Notes</label>
+                        <input
+                          type="text"
+                          className={inputCls}
+                          placeholder="e.g., Primary beneficiary: Spouse; deed in home safe"
+                          value={item.estimatedValueOrNotes}
+                          onChange={(e) =>
+                            updateAsset(item.id, { estimatedValueOrNotes: e.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Financial Notes */}
+          <div>
+            <label htmlFor="financialNotes" className={labelCls}>
+              Additional Financial &amp; Asset Management Notes (Optional)
+            </label>
+            <textarea
+              id="financialNotes"
+              rows={3}
+              className={inputCls}
+              placeholder="e.g., CPA/attorney contact, recurring bills on autopay, business succession notes..."
+              value={fa.financialNotes}
+              onChange={(e) => updateFA({ financialNotes: e.target.value })}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Step4Execution({ data, onChange }: StepProps) {
   const methods: { id: ExecutionMethod; title: string; desc: string }[] = [
     {
@@ -558,7 +825,7 @@ export function Step4Execution({ data, onChange }: StepProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">4. Signing &amp; Execution Method</h2>
+        <h2 className="text-lg font-bold text-slate-900">5. Signing &amp; Execution Method</h2>
         <p className="text-xs text-slate-600 mt-0.5">
           Under <strong>Ark. Code Ann. § 20-17-202(a)(3)</strong>, your Arkansas Living Will must be
           signed by you and either witnessed by two adults or notarized.
@@ -687,7 +954,7 @@ export function Step5Review({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">5. Review, Print &amp; Execute</h2>
+        <h2 className="text-lg font-bold text-slate-900">6. Review, Print &amp; Execute</h2>
         <p className="text-xs text-slate-600 mt-0.5">
           Your Arkansas Living Will Declaration is ready. Print or save as PDF, then sign in front of
           your witnesses and/or a Notary Public.
